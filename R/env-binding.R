@@ -658,7 +658,9 @@ env_binding_are_type <- function(env, nms, type, error_call = caller_env()) {
 
 env_binding_validate_names <- function(env, nms, call = caller_env()) {
   if (is_null(nms)) {
-    nms <- env_names(env)
+    check_environment(env, call = call)
+    nms <- ls(envir = env, all.names = TRUE, sorted = FALSE)
+    nms <- .Call(ffi_unescape_character, nms)
   } else {
     check_character(
       nms,

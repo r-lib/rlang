@@ -245,6 +245,39 @@ test_that("applies predicates to all bindings by default", {
   expect_identical(env_binding_are_lazy(env), c(a = FALSE, b = TRUE, c = FALSE))
 })
 
+test_that("binding helpers use actual names for classed environments", {
+  local_methods(names.rlang_test_bindings = \(x) "missing")
+  env <- env(.hidden = 1)
+  env_bind_active(env, active = ~ stop("active binding was called"))
+  env_bind_lazy(env, lazy = stop("lazy binding was forced"))
+  env_binding_lock(env, ".hidden")
+  class(env) <- "rlang_test_bindings"
+
+  expect_identical(env_names(env), "missing")
+  nms <- c(".hidden", "active", "lazy")
+  expect_setequal(names(env_binding_are_locked(env)), nms)
+  expect_identical(
+    env_binding_are_locked(env)[nms],
+    lgl(.hidden = TRUE, active = FALSE, lazy = FALSE)
+  )
+  expect_identical(
+    env_binding_are_active(env)[nms],
+    lgl(.hidden = FALSE, active = TRUE, lazy = FALSE)
+  )
+  expect_identical(
+    env_binding_are_lazy(env)[nms],
+    lgl(.hidden = FALSE, active = FALSE, lazy = TRUE)
+  )
+  expect_identical(
+    env_binding_unlock(env)[nms],
+    lgl(.hidden = TRUE, active = FALSE, lazy = FALSE)
+  )
+  expect_identical(
+    env_binding_lock(env)[nms],
+    lgl(.hidden = FALSE, active = FALSE, lazy = FALSE)
+  )
+})
+
 test_that("env_binding_are_active() doesn't force promises", {
   env <- env()
   env_bind_lazy(env, foo = stop("kaboom"))
