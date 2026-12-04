@@ -258,7 +258,8 @@ as_rlang_warning <- function(cnd, trace = NULL) {
     cnd <- warning_cnd(
       message = conditionMessage(cnd),
       call = conditionCall(cnd),
-      trace = cnd$trace
+      trace = cnd$trace,
+      use_cli_format = FALSE
     )
   }
 
