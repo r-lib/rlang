@@ -210,6 +210,17 @@ test_that("cnd_entrace() skips capture context", {
   expect_match(deparse(last), "bar")
 })
 
+test_that("entrace() preserves line breaks in base warnings", {
+  for (msg in c("zero\none\ntwo", "zero\n\none\n\n\n\ntwo")) {
+    cnd <- catch_warning(
+      withCallingHandlers(warning(msg, call. = FALSE), warning = entrace)
+    )
+
+    expect_identical(conditionMessage(cnd), msg)
+    expect_s3_class(cnd$trace, "rlang_trace")
+  }
+})
+
 test_that("rlang and base errors are properly entraced", {
   skip_if_stale_backtrace()
 
