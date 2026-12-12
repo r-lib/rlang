@@ -471,6 +471,16 @@ test_that("as.character() and conditionMessage() methods for errors, warnings, a
   })
 })
 
+test_that("as.character() can omit the condition prefix", {
+  for (ctor in list(error_cnd, warning_cnd, message_cnd)) {
+    x <- ctor(message = "Test message.", call = call("example"))
+
+    expect_identical(as.character(x, prefix = FALSE), "Test message.\n")
+    expect_identical(as.character(x, prefix = TRUE), as.character(x))
+    expect_identical(as.character(x, FALSE), as.character(x))
+  }
+})
+
 test_that("multiline operator calls are preserved", {
   err <- function(expr) {
     error_cnd(message = "This is the error message.", call = enexpr(expr))
