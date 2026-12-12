@@ -37,6 +37,15 @@
       x Multiple arguments named `a` at positions 2 and 8.
       x Multiple arguments named `b` at positions 3, 5, and 6.
 
+# `.homonyms` uses automatic names for spliced arguments
+
+    Code
+      dots_list(!!!args, .named = TRUE, .homonyms = "error")
+    Condition
+      Error:
+      ! Arguments in `...` must have unique names.
+      x Multiple arguments named `<df[,1]>` at positions 1 and 2.
+
 # `.ignore_empty` is matched
 
     Code

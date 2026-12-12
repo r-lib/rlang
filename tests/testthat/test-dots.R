@@ -289,6 +289,23 @@ test_that("`.homonyms` works with spliced arguments", {
   )
 })
 
+test_that("`.homonyms` uses automatic names for spliced arguments", {
+  args <- list(data.frame(x = 1L), data.frame(x = 2L))
+  label <- as_label(args[[1]])
+
+  expect_identical(
+    dots_list(!!!args, .named = TRUE, .homonyms = "first"),
+    set_names(args[1], label)
+  )
+  expect_identical(
+    dots_list(!!!args, .named = TRUE, .homonyms = "last"),
+    set_names(args[2], label)
+  )
+  expect_snapshot(error = TRUE, {
+    dots_list(!!!args, .named = TRUE, .homonyms = "error")
+  })
+})
+
 test_that("can mix `!!!` and splice boxes", {
   expect_identical(list2(1L, !!!(2:3), splice(list(4L))), as.list(1:4))
 })
