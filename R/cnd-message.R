@@ -55,7 +55,8 @@
 #'   `Condition:`). The prefix mentions the `call` field if present,
 #'   and the `srcref` info if present. If `cnd` has a `parent` field
 #'   (i.e. the condition is chained), the parent messages are included
-#'   in the message with a `Caused by` prefix.
+#'   in the message with a `Caused by` prefix. The `as.character()` methods
+#'   for rlang conditions also accept this argument and default to `TRUE`.
 #'
 #' @export
 cnd_message <- function(cnd, ..., inherit = TRUE, prefix = FALSE) {
@@ -319,16 +320,16 @@ conditionMessage.rlang_error <- function(c) {
 }
 
 #' @export
-as.character.rlang_message <- function(x, ...) {
-  paste0(cnd_message(x, prefix = TRUE), "\n")
+as.character.rlang_message <- function(x, ..., prefix = TRUE) {
+  paste0(cnd_message(x, prefix = prefix), "\n")
 }
 #' @export
-as.character.rlang_warning <- function(x, ...) {
-  paste0(cnd_message(x, prefix = TRUE), "\n")
+as.character.rlang_warning <- function(x, ..., prefix = TRUE) {
+  paste0(cnd_message(x, prefix = prefix), "\n")
 }
 #' @export
-as.character.rlang_error <- function(x, ...) {
-  paste0(cnd_message(x, prefix = TRUE), "\n")
+as.character.rlang_error <- function(x, ..., prefix = TRUE) {
+  paste0(cnd_message(x, prefix = prefix), "\n")
 }
 
 on_load({
