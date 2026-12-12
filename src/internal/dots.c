@@ -826,6 +826,7 @@ static r_obj* dots_finalise(
         r_attrib_poke_names(dots, nms);
 
         dots = KEEP(maybe_auto_name(dots, capture_info->named));
+        nms = r_names(dots);
 
         switch (capture_info->homonyms) {
         case DOTS_HOMONYMS_keep:
