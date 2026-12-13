@@ -388,8 +388,19 @@ static void call_maybe_poke_string_head(r_obj* call) {
 }
 
 static r_obj* call_list_interp(r_obj* x, r_obj* env) {
+    r_ssize n = r_length(x);
+
     r_node_poke_car(x, call_interp(r_node_car(x), env));
     r_node_poke_cdr(x, node_list_interp(r_node_cdr(x), env));
+
+    // The srcrefs of `{` have one element per argument. They no longer match
+    // the call if splicing changed its length.
+    if (r_length(x) != n && r_is_call(x, "{")) {
+        r_attrib_zap(x, r_syms.srcref);
+        r_attrib_zap(x, r_syms.srcfile);
+        r_attrib_zap(x, r_syms.wholeSrcref);
+    }
+
     return x;
 }
 static r_obj* node_list_interp(r_obj* node, r_obj* env) {

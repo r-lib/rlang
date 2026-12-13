@@ -233,6 +233,34 @@ test_that("values of `!!!` spliced into expression", {
   expect_identical(f, quo(f(a, b, c, d)))
 })
 
+test_that("splicing into `{` removes srcrefs that no longer match (#1821)", {
+  withr::local_options(keep.source = TRUE)
+  exprs <- list(quote(a), quote(b), quote(c))
+
+  out <- eval(parse(text = "expr({ x; !!!exprs })", keep.source = TRUE))
+  expect_identical(
+    out,
+    quote({
+      x
+      a
+      b
+      c
+    })
+  )
+  expect_null(attr(out, "srcref"))
+  expect_null(attr(out, "srcfile"))
+  expect_null(attr(out, "wholeSrcref"))
+
+  out <- eval(parse(text = "expr({ x; !!!list() })", keep.source = TRUE))
+  expect_identical(
+    out,
+    quote({
+      x
+    })
+  )
+  expect_null(attr(out, "srcref"))
+})
+
 test_that("names within `!!!` are preseved", {
   f <- quo(f(!!!list(a = quote(b))))
   expect_identical(f, quo(f(a = b)))
