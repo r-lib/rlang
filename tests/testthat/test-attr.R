@@ -3,6 +3,17 @@ test_that("names2() takes care of missing values", {
   expect_identical(names2(x), c("a", "", "b"))
 })
 
+test_that("names2() uses length methods for objects (#1597)", {
+  local_methods(
+    length.rlang_test_names2 = function(x) 5L
+  )
+  x <- structure(list(1, 2), class = "rlang_test_names2")
+  expect_identical(names2(x), rep("", 5))
+
+  x <- structure(list(a = 1, b = 2), class = "rlang_test_names2")
+  expect_identical(names2(x), c("a", "b"))
+})
+
 test_that("names2() fails for environments", {
   expect_error(
     names2(env()),
