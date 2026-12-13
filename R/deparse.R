@@ -316,7 +316,7 @@ if_deparse <- function(x, lines = new_lines()) {
 
   x <- node_cdr(x)
   if (!is_null(x)) {
-    lines$push(" else ")
+    lines$push_sticky(" else ")
     lines$deparse(node_car(x))
   }
 

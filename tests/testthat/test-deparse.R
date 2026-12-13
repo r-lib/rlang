@@ -671,6 +671,22 @@ test_that("non-syntactic symbols are deparsed with backticks", {
   expect_identical(expr_deparse(quote(x[`::foo`])), "x[`::foo`]")
 })
 
+test_that("`else` is not moved to a new line (#1792)", {
+  x <- quote(if (FALSE) 1 else 0)
+  expect_identical(expr_deparse(x, width = 15), c("if (FALSE) 1 else", "0"))
+
+  exprs <- list(
+    x,
+    parse_expr("if (a) bb else if (c) dd else ee"),
+    quote(f(if (aaa) bbb else ccc, 1))
+  )
+  for (expr in exprs) {
+    for (width in c(0, 5, 15, 20)) {
+      expect_identical(parse_expr(expr_deparse(expr, width = width)), expr)
+    }
+  }
+})
+
 test_that("symbols with unicode are deparsed consistently (#691)", {
   skip_if(getRversion() < "3.2")
 
