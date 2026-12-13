@@ -79,7 +79,7 @@
       abort("foo", call = base::call)
     Condition <rlang_error>
       Error in `abort()`:
-      ! `call` must be a call or environment, not a primitive function.
+      ! `call` must be a call or environment, not a function.
 
 # error_cnd() still accepts `.subclass`
 

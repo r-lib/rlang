@@ -180,7 +180,7 @@ test_that("fn_fmls<- and fn_fmls_names<- change formals", {
 })
 
 test_that("fn_ functions requires closures", {
-  msg <- "must be an R function, not a primitive function"
+  msg <- "must be an R function, not a function"
   expect_error(fn_fmls(`+`), msg)
   expect_error(fn_fmls_names(`+`), msg)
   expect_error(fn_fmls_syms(`+`), msg)

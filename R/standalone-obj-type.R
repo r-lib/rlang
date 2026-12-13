@@ -1,12 +1,15 @@
 # ---
 # repo: r-lib/rlang
 # file: standalone-obj-type.R
-# last-updated: 2025-10-02
+# last-updated: 2026-12-13
 # license: https://unlicense.org
 # imports: rlang (>= 1.1.0)
 # ---
 #
 # ## Changelog
+#
+# 2026-12-13:
+# - `obj_type_friendly()` now describes primitive functions as functions.
 #
 # 2025-10-02:
 # - `obj_type_friendly()` now shows the dimensionality of arrays.
@@ -253,7 +256,7 @@ vec_type_friendly <- function(x, length = FALSE) {
 
     primitive = ,
     builtin = ,
-    special = "a primitive function",
+    special = ,
     closure = "a function",
 
     type
