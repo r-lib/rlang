@@ -671,6 +671,15 @@ test_that("non-syntactic symbols are deparsed with backticks", {
   expect_identical(expr_deparse(quote(x[`::foo`])), "x[`::foo`]")
 })
 
+test_that("backticks in non-syntactic names are escaped (#1642)", {
+  x <- quote(c("`a`" = 1))
+  expect_identical(expr_deparse(x), "c(`\\`a\\`` = 1)")
+  expect_identical(parse_expr(expr_deparse(x)), x)
+
+  x <- call2("f", sym("`a`"), sym("b`c"))
+  expect_identical(parse_expr(expr_deparse(x)), x)
+})
+
 test_that("symbols with unicode are deparsed consistently (#691)", {
   skip_if(getRversion() < "3.2")
 

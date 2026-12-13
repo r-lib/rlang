@@ -475,10 +475,13 @@ embrace_deparse <- function(x, lines = new_lines()) {
 
 
 sym_deparse <- function(x, lines = new_lines()) {
-  str <- encodeString(as_string(x))
+  str <- as_string(x)
 
-  if (needs_backticks(str)) {
-    str <- sprintf("`%s`", str)
+  if (needs_backticks(encodeString(str))) {
+    # Escapes embedded backticks, like `base::deparse()`
+    str <- encodeString(str, quote = "`")
+  } else {
+    str <- encodeString(str)
   }
 
   lines$push(str)$get_lines()
