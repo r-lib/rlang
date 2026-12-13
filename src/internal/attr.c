@@ -26,7 +26,12 @@ r_obj* ffi_names2(r_obj* x, r_obj* env) {
     }
 
     if (nms == r_null) {
-        r_ssize n = r_length(x);
+        r_ssize n;
+        if (r_is_object(x)) {
+            n = length_dispatch(x, env);
+        } else {
+            n = r_length(x);
+        }
         nms = KEEP(r_alloc_character(n));
         r_chr_fill(nms, r_strs.empty, n);
     } else {
