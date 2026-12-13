@@ -8,7 +8,7 @@
 
 * Backtraces no longer emit file hyperlinks for source files that don't exist on disk, such as the `R CMD INSTALL` staging directory recorded when a package is installed kept srcrefs. The location is shown as plain text instead (#1908).
 
-* `check_bool()`, `check_string()` and the other `check_*()` and `stop_input_type()` error messages now describe primitive functions as "a function" instead of "a primitive function" (#1835, @M-Colley).
+* `check_bool()`, `check_string()` and the other `check_*()` and `stop_input_type()` error messages now describe primitive functions as "a function" (#1835, @M-Colley).
 
 # rlang 1.3.0
 
