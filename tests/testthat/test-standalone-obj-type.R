@@ -69,3 +69,9 @@ test_that("stop_input_type() can differentiate between arrays by dimensionality"
     ))
   })
 })
+
+test_that("stop_input_type() describes primitive functions as functions (#1835)", {
+  expect_snapshot({
+    err(checker(sum, stop_input_type, what = "a string", arg = "x"))
+  })
+})

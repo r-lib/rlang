@@ -45,3 +45,12 @@
       Error in `checker()`:
       ! `x` must be a list 3D array, not a list 4D array.
 
+# stop_input_type() describes primitive functions as functions (#1835)
+
+    Code
+      err(checker(sum, stop_input_type, what = "a string", arg = "x"))
+    Output
+      <error/rlang_error>
+      Error in `checker()`:
+      ! `x` must be a string, not a function.
+
