@@ -1,3 +1,11 @@
+# eval_tidy() preserves errors for an unchanged namespace parent
+
+    Code
+      eval_tidy(quote(1), mask, env_parent(top))
+    Condition
+      Error in `parent.env<-`:
+      ! can not set the parent environment of a namespace
+
 # fake pronoun fails informatively
 
     Code
