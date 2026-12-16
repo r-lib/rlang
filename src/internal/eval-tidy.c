@@ -66,7 +66,11 @@ static r_obj* rlang_new_ctxt_pronoun(r_obj* top) {
 // Grouped evaluation creates fresh masks over shared bindings. After the
 // first group both the top and the new .env pronoun often have the right
 // parent. Check them independently and avoid evaluating `parent.env<-`
-// when possible. Leave validation of invalid or locked targets to R.
+// when possible. Nested quosures also use this path for their .env pronoun.
+//
+// R rejects even same-parent assignments to locked namespaces and their
+// imports. Defer all locked targets to R to avoid duplicating those checks.
+// Also leave special environments and invalid targets to the setter.
 static inline void reparent_if_needed(r_obj* target, r_obj* env) {
     if (r_is_environment(target) && target != r_envs.empty &&
         target != r_envs.global && target != r_envs.base &&

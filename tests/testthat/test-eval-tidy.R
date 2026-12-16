@@ -368,6 +368,15 @@ test_that("eval_tidy() updates the top and .env independently", {
   expect_identical(eval_tidy(expr, mask, caller), c(1, 1))
 })
 
+test_that("eval_tidy() preserves errors for an unchanged namespace parent", {
+  top <- asNamespace("stats")
+  mask <- new_data_mask(top)
+
+  expect_snapshot(error = TRUE, {
+    eval_tidy(quote(1), mask, env_parent(top))
+  })
+})
+
 test_that("is_data_pronoun() detects pronouns", {
   expect_true(!!is_data_pronoun(quote(.data$foo)))
   expect_true(!!is_data_pronoun(quote(.data[[foo]])))
