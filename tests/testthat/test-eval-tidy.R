@@ -354,6 +354,20 @@ test_that("data mask inherits from last environment", {
   expect_reference(env_parent(mask), env)
 })
 
+test_that("eval_tidy() updates the top and .env independently", {
+  caller <- env(x = 1)
+  other <- env(x = 2)
+  top <- env(caller)
+  mask <- new_data_mask(top)
+  expr <- quote(c(x, .env$x))
+
+  env_poke_parent(mask$.env, other)
+  expect_identical(eval_tidy(expr, mask, caller), c(1, 1))
+
+  env_poke_parent(top, other)
+  expect_identical(eval_tidy(expr, mask, caller), c(1, 1))
+})
+
 test_that("is_data_pronoun() detects pronouns", {
   expect_true(!!is_data_pronoun(quote(.data$foo)))
   expect_true(!!is_data_pronoun(quote(.data[[foo]])))

@@ -63,13 +63,26 @@ static r_obj* rlang_new_ctxt_pronoun(r_obj* top) {
     return pronoun;
 }
 
+// Grouped evaluation creates fresh masks over shared bindings. After the
+// first group both the top and the new .env pronoun often have the right
+// parent. Check them independently and avoid evaluating `parent.env<-`
+// when possible. Leave validation of invalid or locked targets to R.
+static inline void reparent_if_needed(r_obj* target, r_obj* env) {
+    if (r_is_environment(target) && target != r_envs.empty &&
+        target != r_envs.global && target != r_envs.base &&
+        !R_EnvironmentIsLocked(target) && r_env_parent(target) == env) {
+        return;
+    }
+    r_env_poke_parent(target, env);
+}
+
 void poke_ctxt_env(r_obj* mask, r_obj* env) {
     if (!r_env_has(mask, data_mask_env_sym)) {
         r_abort("Internal error: Can't find context pronoun in data mask");
     }
 
     r_obj* ctxt_pronoun = KEEP(r_env_get(mask, data_mask_env_sym));
-    r_env_poke_parent(ctxt_pronoun, env);
+    reparent_if_needed(ctxt_pronoun, env);
     FREE(1);
 }
 
@@ -547,7 +560,7 @@ r_obj* rlang_eval_tidy(r_obj* expr, r_obj* data, r_obj* env) {
     //   the `env` argument of eval_tidy()).
     if (!r_env_inherits(env, mask, top)) {
         poke_ctxt_env(mask, env);
-        r_env_poke_parent(top, env);
+        reparent_if_needed(top, env);
     }
 
     r_obj* out = r_eval(expr, mask);
