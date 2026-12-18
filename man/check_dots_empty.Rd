@@ -14,8 +14,9 @@ check_dots_empty(
 \arguments{
 \item{env}{Environment in which to look for \code{...}.}
 
-\item{error}{An optional error handler passed to \code{\link[=try_fetch]{try_fetch()}}. Use
-this e.g. to demote an error into a warning.}
+\item{error}{An optional function passed to \code{\link[=try_fetch]{try_fetch()}} as its \code{error}
+handler. It receives the error condition if the dots check fails.
+To issue a warning, pass the condition's message to \code{\link[=warn]{warn()}}.}
 
 \item{call}{The execution environment of a currently
 running function, e.g. \code{caller_env()}. The function will be
