@@ -5,8 +5,9 @@
 #' a programming error. Call `check_dots_used()` to fail with an error when
 #' unused arguments are detected.
 #'
-#' @param error An optional error handler passed to [try_fetch()]. Use
-#'   this e.g. to demote an error into a warning.
+#' @param error An optional function passed to [try_fetch()] as its `error`
+#'   handler. It receives the error condition if the dots check fails.
+#'   To issue a warning, pass the condition's message to [warn()].
 #' @param action `r lifecycle::badge("deprecated")`
 #' @param env Environment in which to look for `...` and to set up handler.
 #' @inheritParams args_error_context
@@ -40,17 +41,12 @@
 #'
 #' try(f(x = 1, y = 2, 3, 4, 5))
 #'
-#' # Use an `error` handler to handle the error differently.
-#' # For instance to demote the error to a warning:
+#' # Warn about unused arguments and keep the result of g().
 #' fn <- function(...) {
-#'   check_dots_empty(
-#'     error = function(cnd) {
-#'       warning(cnd)
-#'     }
-#'   )
-#'   "out"
+#'   check_dots_used(error = function(cnd) warn(conditionMessage(cnd)))
+#'   g(...)
 #' }
-#' fn()
+#' fn(x = 1, y = 2, z = 3)
 #'
 #' @export
 check_dots_used <- function(

@@ -19,8 +19,9 @@ running function, e.g. \code{caller_env()}. The function will be
 mentioned in error messages as the source of the error. See the
 \code{call} argument of \code{\link[=abort]{abort()}} for more information.}
 
-\item{error}{An optional error handler passed to \code{\link[=try_fetch]{try_fetch()}}. Use
-this e.g. to demote an error into a warning.}
+\item{error}{An optional function passed to \code{\link[=try_fetch]{try_fetch()}} as its \code{error}
+handler. It receives the error condition if the dots check fails.
+To issue a warning, pass the condition's message to \code{\link[=warn]{warn()}}.}
 
 \item{action}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}}
 }
@@ -56,17 +57,12 @@ try(f(x = 1, y = 2, z = 3))
 
 try(f(x = 1, y = 2, 3, 4, 5))
 
-# Use an `error` handler to handle the error differently.
-# For instance to demote the error to a warning:
+# Warn about unused arguments and keep the result of g().
 fn <- function(...) {
-  check_dots_empty(
-    error = function(cnd) {
-      warning(cnd)
-    }
-  )
-  "out"
+  check_dots_used(error = function(cnd) warn(conditionMessage(cnd)))
+  g(...)
 }
-fn()
+fn(x = 1, y = 2, z = 3)
 
 }
 \seealso{
