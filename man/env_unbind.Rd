@@ -19,9 +19,11 @@ The input object \code{env} with its associated environment
 modified in place, invisibly.
 }
 \description{
-\code{env_unbind()} is the complement of \code{\link[=env_bind]{env_bind()}}. Like \code{env_has()},
-it ignores the parent environments of \code{env} by default. Set
-\code{inherit} to \code{TRUE} to track down bindings in parent environments.
+\code{env_unbind()} is the complement of \code{\link[=env_bind]{env_bind()}}. By default, it
+searches only \code{env}. With \code{inherit = TRUE}, the search starts in \code{env}
+and follows its parent environments. For each name, it removes the
+first binding found. It silently ignores names with no matching
+binding.
 }
 \examples{
 env <- env(foo = 1, bar = 2)
@@ -31,12 +33,15 @@ env_has(env, c("foo", "bar"))
 env_unbind(env, c("foo", "bar"))
 env_has(env, c("foo", "bar"))
 
-# With inherit = TRUE, it removes bindings in parent environments
-# as well:
 parent <- env(empty_env(), foo = 1, bar = 2)
 env <- env(parent, foo = "b")
 
+# The first call removes the local binding.
 env_unbind(env, "foo", inherit = TRUE)
-env_has(env, c("foo", "bar"))
+env_has(env, "foo")
+env_has(env, "foo", inherit = TRUE)
+
+# The second call removes the parent binding.
+env_unbind(env, "foo", inherit = TRUE)
 env_has(env, c("foo", "bar"), inherit = TRUE)
 }

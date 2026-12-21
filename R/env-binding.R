@@ -280,9 +280,11 @@ with_bindings <- function(.expr, ..., .env = caller_env()) {
 
 #' Remove bindings from an environment
 #'
-#' `env_unbind()` is the complement of [env_bind()]. Like `env_has()`,
-#' it ignores the parent environments of `env` by default. Set
-#' `inherit` to `TRUE` to track down bindings in parent environments.
+#' `env_unbind()` is the complement of [env_bind()]. By default, it
+#' searches only `env`. With `inherit = TRUE`, the search starts in `env`
+#' and follows its parent environments. For each name, it removes the
+#' first binding found. It silently ignores names with no matching
+#' binding.
 #'
 #' @inheritParams get_env
 #' @param nms A character vector of binding names to remove.
@@ -299,13 +301,16 @@ with_bindings <- function(.expr, ..., .env = caller_env()) {
 #' env_unbind(env, c("foo", "bar"))
 #' env_has(env, c("foo", "bar"))
 #'
-#' # With inherit = TRUE, it removes bindings in parent environments
-#' # as well:
 #' parent <- env(empty_env(), foo = 1, bar = 2)
 #' env <- env(parent, foo = "b")
 #'
+#' # The first call removes the local binding.
 #' env_unbind(env, "foo", inherit = TRUE)
-#' env_has(env, c("foo", "bar"))
+#' env_has(env, "foo")
+#' env_has(env, "foo", inherit = TRUE)
+#'
+#' # The second call removes the parent binding.
+#' env_unbind(env, "foo", inherit = TRUE)
 #' env_has(env, c("foo", "bar"), inherit = TRUE)
 env_unbind <- function(env = caller_env(), nms, inherit = FALSE) {
   .Call(ffi_env_unbind, env, nms, inherit)
