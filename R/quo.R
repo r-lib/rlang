@@ -365,7 +365,7 @@ quo_squash <- function(quo, warn = FALSE) {
   if (is_missing(quo)) {
     missing_arg()
   } else {
-    quo_squash_impl(duplicate(quo), warn = warn)
+    quo_squash_impl(node_tree_clone(quo), warn = warn)
   }
 }
 

@@ -831,3 +831,18 @@ test_that("enquos() returns literal values for forced bindings from S3 dispatch 
   expect_identical(out$lhs_env, empty_env())
   expect_identical(out$rhs_env, empty_env())
 })
+
+test_that("defusing doesn't copy inlined vectors", {
+  x <- c(1, 2, 3)
+  address <- obj_address(x)
+
+  fn <- function(arg) enexpr(arg)
+  expect_equal(obj_address(inject(fn(!!x))), address)
+
+  fn <- function(arg) quo_get_expr(enquo(arg))
+  expect_equal(obj_address(inject(fn(!!x))), address)
+
+  call <- call("foo", x)
+  expect_equal(obj_address(expr_interp(call)[[2]]), address)
+  expect_equal(obj_address(quo_squash(call)[[2]]), address)
+})
