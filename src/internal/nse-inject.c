@@ -422,8 +422,7 @@ r_obj* ffi_interp(r_obj* x, r_obj* env) {
         return x;
     }
 
-    // FIXME: Only duplicate the call tree, not the leaves
-    x = KEEP(r_copy(x));
+    x = KEEP(r_node_tree_clone(x));
     x = call_interp(x, env);
 
     FREE(1);

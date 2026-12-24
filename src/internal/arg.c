@@ -28,8 +28,7 @@ static r_obj* capture(r_obj* sym, r_obj* frame, r_obj** arg_env) {
     r_obj* env = r_list_get(arg_info, 1);
 
     // Unquoting rearranges the expression
-    // FIXME: Only duplicate the call tree, not the leaves
-    expr = KEEP(r_copy(expr));
+    expr = KEEP(r_node_tree_clone(expr));
     expr = call_interp(expr, env);
 
     if (arg_env) {
