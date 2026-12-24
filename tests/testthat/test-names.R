@@ -132,3 +132,9 @@ test_that("`rlib_name_repair_verbosity` is validated", {
   local_options(rlib_name_repair_verbosity = "qu")
   expect_error(peek_name_repair_verbosity())
 })
+
+test_that("names_inform_repair() formats each name", {
+  old <- c("", "x", "a b", "{x}", "%s", "\\1", "kept", NA)
+  new <- c("...1", "x...2", "a.b", ".x.", ".s", ".1", "kept", "...8")
+  expect_snapshot(names_inform_repair(old, new))
+})

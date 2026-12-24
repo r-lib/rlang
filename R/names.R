@@ -47,9 +47,9 @@ names_inform_repair <- function(old, new) {
   }
 
   bullets <- paste0(
-    map_chr(old[new_names], format_var),
+    format_vars(old[new_names]),
     " -> ",
-    map_chr(new[new_names], format_var),
+    format_vars(new[new_names]),
     .problem = ""
   )
 
@@ -59,6 +59,12 @@ names_inform_repair <- function(old, new) {
   )
 
   inform(message = message, class = "rlib_message_name_repair")
+}
+
+# Formatting with cli is slow, so format a placeholder once and fill it in
+format_vars <- function(x) {
+  template <- format_var("__name__")
+  map_chr(x, function(name) sub("__name__", name, template, fixed = TRUE))
 }
 
 peek_name_repair_verbosity <- function() {
