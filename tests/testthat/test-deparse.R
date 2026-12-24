@@ -1029,3 +1029,20 @@ test_that("embrace operator is deparsed (#1511)", {
     "foo({{ a }})"
   )
 })
+
+test_that("as_label() keeps infix calls that fit in 60 characters", {
+  # `expr_deparse()` adds spaces around `/` but `deparse()` doesn't
+  fits <- call("/", sym(strrep("a", 28)), sym(strrep("b", 29)))
+  expect_equal(nchar(as_label(fits)), 58)
+
+  overflows <- call("/", sym(strrep("a", 29)), sym(strrep("b", 30)))
+  expect_equal(as_label(overflows), paste(strrep("a", 29), "/ ..."))
+
+  chain <- parse_expr(paste(letters[1:14], collapse = "%%"))
+  expect_equal(as_label(chain), "... %% n")
+  chain <- parse_expr(paste(letters[1:25], collapse = "/"))
+  expect_equal(as_label(chain), "... / y")
+
+  expect_equal(as_label(quote(a + b)), "a + b")
+  expect_equal(as_label(quote(df$x)), "df$x")
+})
