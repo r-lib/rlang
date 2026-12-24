@@ -353,3 +353,18 @@ test_that("hash_file()'s internal state is reset between files", {
   expect_identical(hashes[[1]], hash_file(path1))
   expect_identical(hashes[[2]], hash_file(path2))
 })
+
+test_that("hash() normalises all elements of long double and complex vectors", {
+  x <- as.double(1:2000)
+  y <- x
+  x[c(1, 512, 513, 2000)] <- 0
+  y[c(1, 512, 513, 2000)] <- -0
+  expect_identical(hash(x), hash(y))
+  expect_identical(
+    hash(complex(real = x, imaginary = x)),
+    hash(complex(real = y, imaginary = y))
+  )
+
+  y[[2000]] <- 1
+  expect_false(hash(x) == hash(y))
+})
