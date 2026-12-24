@@ -378,10 +378,6 @@ env_get <- function(
   check_environment(env)
   check_environment(last)
 
-  if (missing(default)) {
-    default %<~% stop_env_get_missing(nm)
-  }
-
   .Call(
     ffi_env_get,
     env = env,
