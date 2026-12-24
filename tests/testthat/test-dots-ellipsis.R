@@ -9,6 +9,19 @@ test_that("error if dots not used", {
   expect_error(f(1, 2, 3, 4, 5), class = "rlib_error_dots_unused")
 })
 
+test_that("check_dots_used() checks all dots", {
+  f <- function(...) {
+    check_dots_used()
+    ..1
+    ..3
+    NULL
+  }
+
+  expect_no_error(f(1 + 1, , 1 + 1))
+  expect_error(f(1 + 1, 1 + 1, 1 + 1), class = "rlib_error_dots_unused")
+  expect_error(f(1 + 1, , 1 + 1, 1 + 1), class = "rlib_error_dots_unused")
+})
+
 test_that("error if dots not used by another function", {
   g <- function(a = 1, b = 1, ...) {
     a + b
