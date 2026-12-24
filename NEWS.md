@@ -1,6 +1,6 @@
 # rlang (development version)
 
-* `hash()` is now about 6 times faster with double and complex vectors. Hash values are unchanged.
+* `hash()` is now several times faster with double and complex vectors. Hash values are unchanged.
 
 * `is_installed()` and `check_installed()` no longer warn and now apply `compare` to the correct packages when `version` contains missing values and `compare` is supplied for every package (#1694, @taekop).
 
