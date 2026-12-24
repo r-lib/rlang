@@ -1,6 +1,6 @@
 # rlang (development version)
 
-* The "New names" message emitted when names are repaired is now about 4 times faster with many new names.
+* The "New names" message emitted when names are repaired is now several times faster.
 
 * `is_installed()` and `check_installed()` no longer warn and now apply `compare` to the correct packages when `version` contains missing values and `compare` is supplied for every package (#1694, @taekop).
 

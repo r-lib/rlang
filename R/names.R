@@ -64,7 +64,16 @@ names_inform_repair <- function(old, new) {
 # Formatting with cli is slow, so format a placeholder once and fill it in
 format_vars <- function(x) {
   template <- format_var("__name__")
-  map_chr(x, function(name) sub("__name__", name, template, fixed = TRUE))
+  has_placeholder <- grepl("__name__", template, fixed = TRUE)
+
+  map_chr(x, function(name) {
+    # cli uses different quotes for names that contain backticks
+    if (has_placeholder && !grepl("`", name, fixed = TRUE)) {
+      sub("__name__", name, template, fixed = TRUE)
+    } else {
+      format_var(name)
+    }
+  })
 }
 
 peek_name_repair_verbosity <- function() {
