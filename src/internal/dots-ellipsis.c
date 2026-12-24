@@ -27,19 +27,33 @@ r_obj* ffi_ellipsis_dots_used(r_obj* env) {
         return r_true;
     }
 
-    int n = r_env_dots_length(env);
-
     // Empty or missing dots count as used
-    if (n == 0) {
+    if (r_env_dots_length(env) == 0) {
         return r_true;
     }
 
-    for (int i = 0; i < n; ++i) {
-        r_dot_type_t type = r_env_dot_type(env, i);
-        if (type == DOT_TYPE_delayed) {
-            return r_false;
+    // Walk the list directly, see `capturedots()`
+    r_obj* dots = KEEP(r_env_get(env, r_syms.dots));
+    r_obj* promise_env = KEEP(r_alloc_empty_environment(r_envs.empty));
+    r_obj* out = r_true;
+
+    for (; dots != r_null; dots = r_node_cdr(dots)) {
+        r_obj* elt = r_node_car(dots);
+        if (r_typeof(elt) != R_TYPE_promise) {
+            continue;
+        }
+
+        r_env_bind(promise_env, r_syms.x, elt);
+        if (r_env_binding_type(promise_env, r_syms.x) ==
+            R_ENV_BINDING_TYPE_delayed) {
+            out = r_false;
+            break;
         }
     }
 
-    return r_true;
+    // Release the last promise so its value isn't marked as shared
+    r_env_bind(promise_env, r_syms.x, r_null);
+
+    FREE(2);
+    return out;
 }

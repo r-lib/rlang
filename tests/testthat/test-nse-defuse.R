@@ -714,6 +714,30 @@ test_that("auto-named expressions can be unique-repaired", {
   })
 })
 
+test_that("enquos() captures mixed kinds of dots in order", {
+  capture <- function(...) {
+    # Force the first promise only
+    ..1
+    enquos(..., .ignore_empty = "none")
+  }
+  wrapper <- function(...) capture(...)
+
+  x <- "forced"
+  args <- list(quote(x), 1L, b = quote(y + z), quote(expr = ), c = "value")
+  dots <- inject(wrapper(!!!args))
+
+  expect_identical(
+    unclass(dots),
+    list(
+      as_quosure("forced", empty_env()),
+      quo(1L),
+      b = quo(y + z),
+      quo(),
+      c = quo("value")
+    )
+  )
+})
+
 test_that("can capture forced numbered dot", {
   fn <- function(..., x = ..1) {
     force(x)

@@ -88,6 +88,26 @@ static r_obj* env_binding_delayed_capture(r_obj* env, r_obj* sym) {
     );
 }
 
+static r_obj* capture_binding(r_obj* env, r_obj* sym) {
+    switch (r_env_binding_type(env, sym)) {
+    case R_ENV_BINDING_TYPE_missing:
+        return new_captured_literal(r_syms.missing);
+    case R_ENV_BINDING_TYPE_delayed:
+        return env_binding_delayed_capture(env, sym);
+    case R_ENV_BINDING_TYPE_forced:
+    case R_ENV_BINDING_TYPE_value:
+    case R_ENV_BINDING_TYPE_active: {
+        r_obj* value = KEEP(r_env_get(env, sym));
+        r_obj* result = new_captured_literal(value);
+        FREE(1);
+        return result;
+    }
+    case R_ENV_BINDING_TYPE_unbound:
+    default:
+        r_stop_unreachable();
+    }
+}
+
 r_obj* rlang_capturearginfo(r_obj* call, r_obj* op, r_obj* args, r_obj* rho) {
     enum r_env_binding_type arg_type = r_env_binding_type(rho, r_sym("arg"));
 
@@ -144,29 +164,9 @@ r_obj* rlang_capturearginfo(r_obj* call, r_obj* op, r_obj* args, r_obj* rho) {
             r_abort("object '%s' not found", CHAR(r_sym_string(sym)));
         }
 
-        enum r_env_binding_type type = r_env_binding_type(found, sym);
-
-        switch (type) {
-        case R_ENV_BINDING_TYPE_missing:
-            FREE(1);
-            return new_captured_literal(r_syms.missing);
-        case R_ENV_BINDING_TYPE_delayed: {
-            r_obj* result = env_binding_delayed_capture(found, sym);
-            FREE(1);
-            return result;
-        }
-        case R_ENV_BINDING_TYPE_forced:
-        case R_ENV_BINDING_TYPE_value:
-        case R_ENV_BINDING_TYPE_active: {
-            r_obj* value = KEEP(r_env_get(found, sym));
-            r_obj* result = new_captured_literal(value);
-            FREE(2);
-            return result;
-        }
-        case R_ENV_BINDING_TYPE_unbound:
-        default:
-            r_stop_unreachable();
-        }
+        r_obj* result = capture_binding(found, sym);
+        FREE(1);
+        return result;
     }
 
     r_stop_unreachable();
@@ -178,56 +178,47 @@ r_obj* capturedots(r_obj* frame) {
         r_stop_internal("Expected `...` in scope");
     }
 
-    r_ssize n = r_env_dots_length(frame);
-
-    if (n == 0) {
+    if (r_env_dots_length(frame) == 0) {
         return r_null;
     }
 
-    r_obj* names = KEEP(r_env_dots_names(frame));
+    // Walk the list directly. The `r_env_dot_` accessors look up each element
+    // from the start of `...`, which is quadratic in the number of dots.
+    r_obj* dots = KEEP(r_env_get(frame, r_syms.dots));
+
     r_obj* out = KEEP(r_new_node(r_null, r_null));
     r_obj* node = out;
 
-    r_obj* dot = r_null;
-    r_keep_loc dot_pi;
-    KEEP_HERE(dot, &dot_pi);
+    // Promises are inspected through a binding in this environment
+    r_obj* promise_env = r_null;
+    r_keep_loc promise_env_pi;
+    KEEP_HERE(promise_env, &promise_env_pi);
 
-    for (r_ssize i = 0; i < n; ++i) {
-        r_dot_type_t type = r_env_dot_type(frame, i);
-        r_obj* tag = r_null;
-        if (names != r_null) {
-            r_obj* nm = r_chr_get(names, i);
-            if (nm != r_strs.empty) {
-                tag = r_str_as_symbol(nm);
+    for (; dots != r_null; dots = r_node_cdr(dots)) {
+        r_obj* elt = r_node_car(dots);
+        r_obj* dot;
+
+        if (r_typeof(elt) == R_TYPE_promise) {
+            if (promise_env == r_null) {
+                promise_env = r_alloc_empty_environment(r_envs.empty);
+                KEEP_AT(promise_env, promise_env_pi);
             }
+            r_env_bind(promise_env, r_syms.x, elt);
+            dot = capture_binding(promise_env, r_syms.x);
+        } else {
+            dot = new_captured_literal(elt);
         }
+        KEEP(dot);
 
-        switch (type) {
-        case DOT_TYPE_missing:
-            dot = new_captured_literal(r_syms.missing);
-            break;
-
-        case DOT_TYPE_value:
-        case DOT_TYPE_forced: {
-            r_obj* value = KEEP(r_env_dot_get(frame, i));
-            dot = new_captured_literal(value);
-            FREE(1);
-            break;
-        }
-
-        case DOT_TYPE_delayed:
-            dot = env_dot_delayed_capture(frame, i);
-            break;
-
-        default:
-            r_stop_unreachable();
-        }
-
-        KEEP_AT(dot, dot_pi);
         r_node_poke_cdr(node, r_new_node(dot, r_null));
-        r_node_poke_tag(r_node_cdr(node), tag);
-
         node = r_node_cdr(node);
+        r_node_poke_tag(node, r_node_tag(dots));
+        FREE(1);
+    }
+
+    if (promise_env != r_null) {
+        // Release the last promise so its value isn't marked as shared
+        r_env_bind(promise_env, r_syms.x, r_null);
     }
 
     FREE(3);
