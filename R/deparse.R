@@ -963,10 +963,10 @@ infix_overflows <- function(x) {
     return(FALSE)
   }
 
-  # Avoid the much slower `expr_deparse()` when the call clearly fits. We need
-  # some margin because `expr_deparse()` adds more spaces than `deparse()`.
+  # Avoid the much slower `expr_deparse()` when the call clearly fits. It adds
+  # spaces around operators like `/`, which at most doubles the width.
   lines <- deparse(x, 60L, nlines = 2L)
-  if (length(lines) == 1 && nchar(lines) <= 50) {
+  if (length(lines) == 1 && nchar(lines) <= 30) {
     return(FALSE)
   }
 
