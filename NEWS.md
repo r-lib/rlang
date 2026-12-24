@@ -1,5 +1,7 @@
 # rlang (development version)
 
+* `list2()`, `enquos()`, and other functions that collect dots no longer take quadratic time in the number of dots, a regression introduced in rlang 1.2.0. For example, `list2()` with 5,000 dots is now about 100 times faster.
+
 * `is_installed()` and `check_installed()` no longer warn and now apply `compare` to the correct packages when `version` contains missing values and `compare` is supplied for every package (#1694, @taekop).
 
 * Fixed a use-after-free that could corrupt the result of `expr()` and other injection functions when `!!` injection required an operator precedence fixup of the AST and a garbage collection occurred during injection (#1910).
