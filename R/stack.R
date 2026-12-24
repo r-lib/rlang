@@ -80,7 +80,10 @@ frame_get <- function(frame, accessor) {
   # Match the oldest frame to find an actual execution environment if
   # it exists. Using the `eval_bare(call2(accessor), frame)` trick
   # would match from the bottom and might encounter `eval()` frames.
-  frames <- eval_bare(call2(sys.frames), frame)
+  #
+  # `sys.frames()` returns a pairlist. Convert it to a list because
+  # subsetting a pairlist by position in a loop is quadratic.
+  frames <- as.list(eval_bare(call2(sys.frames), frame))
 
   for (i in seq_along(frames)) {
     if (identical(frames[[i]], frame)) {
