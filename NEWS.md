@@ -1,6 +1,6 @@
 # rlang (development version)
 
-* `enquo()`, `enexpr()`, `expr_interp()`, and `as_label()` no longer copy large vectors or data frames that are inlined in the captured expression.
+* `enquo()`, `enexpr()`, `expr_interp()`, `quo_squash()`, and `as_label()` no longer copy large vectors or data frames that are inlined in the captured expression.
 
 * `is_installed()` and `check_installed()` no longer warn and now apply `compare` to the correct packages when `version` contains missing values and `compare` is supplied for every package (#1694, @taekop).
 
