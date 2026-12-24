@@ -165,16 +165,31 @@ static r_obj* hash_attribs_cb(r_obj* tag, r_obj* value, void* data) {
 // Match `identical()` semantics: all NA variants -> NA_REAL,
 // all NaN variants -> R_NaN, -0.0 -> +0.0
 static inline double hash_normalise_dbl(double x) {
-    if (R_IsNA(x)) {
-        return NA_REAL;
-    }
-    if (R_IsNaN(x)) {
-        return R_NaN;
+    if (isnan(x)) {
+        return R_IsNA(x) ? NA_REAL : R_NaN;
     }
     if (x == 0.0) {
         return 0.0;
     }
     return x;
+}
+
+// Normalise into a buffer because feeding one value at a time is slow. The
+// chunk size doesn't affect the hash.
+#define HASH_DBL_BUFFER_SIZE 512
+
+static void hash_feed_dbl(XXH3_state_t* p_state, const double* v_x, r_ssize n) {
+    double buffer[HASH_DBL_BUFFER_SIZE];
+
+    while (n > 0) {
+        r_ssize size = r_ssize_min(n, HASH_DBL_BUFFER_SIZE);
+        for (r_ssize i = 0; i < size; ++i) {
+            buffer[i] = hash_normalise_dbl(v_x[i]);
+        }
+        hash_feed(p_state, buffer, (size_t) size * sizeof(double));
+        v_x += size;
+        n -= size;
+    }
 }
 
 static void hash_feed_vector_data(
@@ -189,25 +204,14 @@ static void hash_feed_vector_data(
         hash_feed(ctx->p_state, r_vec_cbegin(x), (size_t) n * sizeof(int));
         break;
 
-    case R_TYPE_double: {
-        const double* v_x = r_dbl_cbegin(x);
-        for (r_ssize i = 0; i < n; ++i) {
-            double val = hash_normalise_dbl(v_x[i]);
-            hash_feed(ctx->p_state, &val, sizeof(double));
-        }
+    case R_TYPE_double:
+        hash_feed_dbl(ctx->p_state, r_dbl_cbegin(x), n);
         break;
-    }
 
-    case R_TYPE_complex: {
-        const r_complex* p_x = r_cpl_cbegin(x);
-        for (r_ssize i = 0; i < n; ++i) {
-            double re = hash_normalise_dbl(p_x[i].r);
-            double im = hash_normalise_dbl(p_x[i].i);
-            hash_feed(ctx->p_state, &re, sizeof(double));
-            hash_feed(ctx->p_state, &im, sizeof(double));
-        }
+    case R_TYPE_complex:
+        // Stored as contiguous pairs of doubles
+        hash_feed_dbl(ctx->p_state, (const double*) r_cpl_cbegin(x), n * 2);
         break;
-    }
 
     case R_TYPE_raw:
         hash_feed(ctx->p_state, r_raw_cbegin(x), (size_t) n);
