@@ -959,9 +959,18 @@ use_as_label_infix <- function() {
 }
 
 infix_overflows <- function(x) {
-  call_print_type(x) %in%
-    c("infix", "subset") &&
-    length(expr_deparse(x, width = 60)) > 1
+  if (!call_print_type(x) %in% c("infix", "subset")) {
+    return(FALSE)
+  }
+
+  # Avoid the much slower `expr_deparse()` when the call clearly fits. We need
+  # some margin because `expr_deparse()` adds more spaces than `deparse()`.
+  lines <- deparse(x, 60L, nlines = 2L)
+  if (length(lines) == 1 && nchar(lines) <= 50) {
+    return(FALSE)
+  }
+
+  length(expr_deparse(x, width = 60)) > 1
 }
 as_label_infix <- function(x) {
   # Shorten the expression if we're too long. Preserve the left side
