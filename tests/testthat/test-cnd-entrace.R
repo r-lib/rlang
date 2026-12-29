@@ -397,6 +397,22 @@ test_that("warnings are resignalled", {
   expect_true(!is_null(cnd$trace))
 })
 
+test_that("nested entrace handlers record a warning once", {
+  local_options("rlang:::cnd_frame" = current_env())
+
+  cnd <- catch_cnd(
+    withCallingHandlers(
+      withCallingHandlers(warning("foo"), warning = entrace),
+      warning = entrace
+    ),
+    "warning"
+  )
+
+  expect_s3_class(cnd, "rlang_warning")
+  expect_length(last_warnings(), 1)
+  expect_equal(conditionMessage(last_warnings()[[1]]), "foo")
+})
+
 test_that("can call `global_entrace()` in knitted documents", {
   local_options(
     rlang_backtrace_on_error_report = peek_option(
