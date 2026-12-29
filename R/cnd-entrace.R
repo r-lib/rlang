@@ -147,6 +147,12 @@ entrace <- function(cnd, ..., top = NULL, bottom = NULL) {
     return()
   }
 
+  if (
+    !missing(cnd) && is_true(attr(cnd, "rlang_entrace_resignal", exact = TRUE))
+  ) {
+    return()
+  }
+
   if (is_null(bottom)) {
     if (missing(cnd)) {
       bottom <- current_env()
@@ -183,6 +189,8 @@ entrace <- function(cnd, ..., top = NULL, bottom = NULL) {
       if (identical(peek_option("warn"), 2L)) {
         return()
       } else {
+        # Avoid logging the same warning in an outer entrace handler.
+        attr(wrn, "rlang_entrace_resignal") <- TRUE
         warning(wrn)
         invokeRestart("muffleWarning")
       }
